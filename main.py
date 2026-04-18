@@ -1,6 +1,5 @@
 import asyncio
 import network
-import time
 from machine import reset, Pin
 
 import dont_commit
@@ -41,17 +40,14 @@ async def main():
 
     show.line("Connected!")
 
-    prev_btn = 0
-    last_toggle = 0
-    DEBOUNCE_MS = 50
+    btn_count = 0
+    DEBOUNCE_COUNT = 5
     while True:
         btn = button.value()
-        now = time.ticks_ms()
-        if btn and not prev_btn and time.ticks_diff(now, last_toggle) >= DEBOUNCE_MS:
+        btn_count = btn_count + 1 if btn else 0
+        if btn_count == DEBOUNCE_COUNT:
             state_idx = (state_idx + 1) % len(MOTOR_STATES)
             apply_motor(in1, in2, MOTOR_STATES[state_idx])
-            last_toggle = now
-        prev_btn = btn
 
         rssi = wlan.status('rssi')
         show.dict({
