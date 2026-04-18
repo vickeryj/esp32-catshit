@@ -10,7 +10,7 @@ BUTTON_PIN = 34
 MOTOR_IN1 = 33
 MOTOR_IN2 = 32
 
-MOTOR_STATES = ['OFF', 'FWD', 'REV']
+MOTOR_STATES = ['OFF', 'FWD', 'OFF', 'REV']
 
 def apply_motor(in1, in2, state):
     if state == 'FWD':
