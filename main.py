@@ -53,6 +53,7 @@ async def main():
             'SSID': dont_commit.secrets['ssid'],
             'RSSI': f"{rssi} dBm",
             'MTR': MOTOR_STATES[state_idx],
+            'BTN': btn,
         })
         await asyncio.sleep(POLL_INTERVAL)
 
