@@ -8,6 +8,9 @@ An ESP32 MicroPython project that connects to WiFi and displays the SSID and sig
 - SSD1306 OLED display (128x64, I2C)
   - SDA → GPIO 21
   - SCL → GPIO 22
+- Momentary push button
+  - One leg → GPIO 34 (same side as VN pin)
+  - Other leg → 3.3V (use 3.3V, **not** 5V — ESP32 GPIO pins are not 5V tolerant)
 
 ## Prerequisites
 
@@ -49,7 +52,7 @@ An ESP32 MicroPython project that connects to WiFi and displays the SSID and sig
 
 ## What it does
 
-On boot the display shows `Connecting...`, then `Connected!` once WiFi is up. After that it polls every 2 seconds and displays the connected SSID and current RSSI (signal strength in dBm). If the program crashes it automatically resets and reconnects.
+On boot the display shows `Connecting...`, then `Connected!` once WiFi is up. After that it polls every 0.5 seconds and displays the connected SSID, RSSI (signal strength in dBm), and current button state (BTN: YES/no). If the program crashes it automatically resets and reconnects.
 
 ## Monitoring serial output
 

@@ -1,14 +1,17 @@
 import asyncio
 import network
-from machine import reset
+from machine import reset, Pin
 
 import dont_commit
 import show as lcd
 
-POLL_INTERVAL = 2
+POLL_INTERVAL = .5
+BUTTON_PIN = 34
 
 async def main():
     show = lcd.Show()
+    button = Pin(BUTTON_PIN, Pin.IN, Pin.PULL_DOWN)
+
     show.line("Connecting...")
 
     wlan = network.WLAN(network.STA_IF)
@@ -23,13 +26,15 @@ async def main():
     while True:
         rssi = wlan.status('rssi')
         ssid = dont_commit.secrets['ssid']
+        pressed = "YES" if button.value() else "no"
         show.dict({
             'SSID': ssid,
             'RSSI': f"{rssi} dBm",
+            'BTN': pressed,
         })
         await asyncio.sleep(POLL_INTERVAL)
 
 try:
     asyncio.run(main())
-except:
+except Exception:
     reset()
