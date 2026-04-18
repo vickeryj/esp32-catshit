@@ -33,12 +33,7 @@ class Show:
             self.oled = DummyOLED()
         self.wdt = wdt
 
-    def line(self, text):
-        self.wdt.feed()
-        print(text)
-        if len(self.lines) > 3:
-            self.lines = []
-        self.lines.append(text)
+    def _render(self):
         try:
             self.oled.fill(0)
             offset = 0
@@ -49,12 +44,22 @@ class Show:
                 offset += 12
             self.oled.show()
         except Exception as err:
-            print(f'failed to show line: {text}\n {err}')
+            print(f'render error: {err}')
+
+    def line(self, text):
+        self.wdt.feed()
+        print(text)
+        if len(self.lines) > 3:
+            self.lines = []
+        self.lines.append(text)
+        self._render()
 
     def dict(self, dict):
-        self.lines = []
-        for k, v in dict.items():
-            self.line(f"{k}: {v}")
+        self.wdt.feed()
+        self.lines = [f"{k}: {v}" for k, v in dict.items()]
+        for line in self.lines:
+            print(line)
+        self._render()
 
     def display_on(self):
         print('Screen on')
