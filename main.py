@@ -5,12 +5,29 @@ from machine import reset, Pin
 import dont_commit
 import show as lcd
 
-POLL_INTERVAL = .5
+POLL_INTERVAL = 0.05
 BUTTON_PIN = 34
+MOTOR_IN1 = 33
+MOTOR_IN2 = 32
+
+MOTOR_STATES = ['OFF', 'FWD', 'REV']
+
+def apply_motor(in1, in2, state):
+    if state == 'FWD':
+        in1.value(1); in2.value(0)
+    elif state == 'REV':
+        in1.value(0); in2.value(1)
+    else:
+        in1.value(0); in2.value(0)
 
 async def main():
     show = lcd.Show()
     button = Pin(BUTTON_PIN, Pin.IN, Pin.PULL_DOWN)
+    in1 = Pin(MOTOR_IN1, Pin.OUT)
+    in2 = Pin(MOTOR_IN2, Pin.OUT)
+
+    state_idx = 0
+    apply_motor(in1, in2, MOTOR_STATES[state_idx])
 
     show.line("Connecting...")
 
@@ -23,14 +40,19 @@ async def main():
 
     show.line("Connected!")
 
+    prev_btn = 0
     while True:
+        btn = button.value()
+        if btn and not prev_btn:
+            state_idx = (state_idx + 1) % len(MOTOR_STATES)
+            apply_motor(in1, in2, MOTOR_STATES[state_idx])
+        prev_btn = btn
+
         rssi = wlan.status('rssi')
-        ssid = dont_commit.secrets['ssid']
-        pressed = "YES" if button.value() else "no"
         show.dict({
-            'SSID': ssid,
+            'SSID': dont_commit.secrets['ssid'],
             'RSSI': f"{rssi} dBm",
-            'BTN': pressed,
+            'MTR': MOTOR_STATES[state_idx],
         })
         await asyncio.sleep(POLL_INTERVAL)
 
